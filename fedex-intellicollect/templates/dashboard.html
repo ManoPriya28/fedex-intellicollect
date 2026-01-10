@@ -1,0 +1,892 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntelliCollect Dashboard</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --fedex-purple: #4d148c;
+            --fedex-orange: #ff6600;
+            --priority-high: #dc3545;
+            --priority-medium: #ffc107;
+            --priority-low: #28a745;
+            --priority-critical: #8b0000;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        .navbar {
+            background: linear-gradient(to right, var(--fedex-purple), #6a11cb) !important;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+        
+        .kpi-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            border-left: 5px solid var(--fedex-purple);
+        }
+        
+        .kpi-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.1);
+        }
+        
+        .kpi-icon {
+            font-size: 2.5rem;
+            color: var(--fedex-purple);
+            margin-bottom: 10px;
+        }
+        
+        .kpi-value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .kpi-label {
+            color: #666;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .kpi-change {
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .positive-change {
+            color: #28a745;
+        }
+        
+        .negative-change {
+            color: #dc3545;
+        }
+        
+        .card {
+            border-radius: 12px;
+            border: none;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+        
+        .card-header {
+            background: white;
+            border-bottom: 2px solid #f0f0f0;
+            padding: 15px 20px;
+            font-weight: 600;
+            color: var(--fedex-purple);
+        }
+        
+        .priority-badge {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.8rem;
+        }
+        
+        .priority-high {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--priority-high);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+        
+        .priority-medium {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: var(--priority-medium);
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+        
+        .priority-low {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--priority-low);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+        
+        .priority-critical {
+            background-color: rgba(139, 0, 0, 0.1);
+            color: var(--priority-critical);
+            border: 1px solid rgba(139, 0, 0, 0.3);
+        }
+        
+        .table-hover tbody tr:hover {
+            background-color: rgba(77, 20, 140, 0.05);
+        }
+        
+        .btn-fedex {
+            background: linear-gradient(to right, var(--fedex-purple), #6a11cb);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 10px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-fedex:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(77, 20, 140, 0.2);
+            color: white;
+        }
+        
+        .btn-outline-fedex {
+            border: 2px solid var(--fedex-purple);
+            color: var(--fedex-purple);
+            background: transparent;
+            border-radius: 8px;
+            padding: 8px 18px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-fedex:hover {
+            background: var(--fedex-purple);
+            color: white;
+        }
+        
+        .dashboard-header {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        
+        .progress-bar-custom {
+            background: linear-gradient(to right, var(--fedex-purple), var(--fedex-orange));
+            border-radius: 10px;
+        }
+        
+        .status-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .status-new { background-color: #17a2b8; }
+        .status-assigned { background-color: #007bff; }
+        .status-progress { background-color: #ffc107; }
+        .status-resolved { background-color: #28a745; }
+        .status-escalated { background-color: #dc3545; }
+        
+        .ai-prediction-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 12px;
+            padding: 25px;
+        }
+        
+        .prediction-score {
+            font-size: 3.5rem;
+            font-weight: 800;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .refresh-badge {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border-radius: 20px;
+            padding: 5px 15px;
+            font-size: 0.8rem;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+        }
+        
+        @media (max-width: 768px) {
+            .kpi-value {
+                font-size: 1.8rem;
+            }
+        }
+    </style>
+    <!-- Link to your CSS file -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    <!-- Link to Bootstrap and Chart.js (keep these) -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- Link to your JS file (at the end of body) -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark sticky-top">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="/dashboard">
+                <i class="fas fa-brain me-2"></i>
+                IntelliCollect Platform
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="/dashboard">
+                            <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dca-portal">
+                            <i class="fas fa-user-shield me-1"></i> DCA Portal
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt me-1"></i> Refresh
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/logout">
+                            <i class="fas fa-sign-out-alt me-1"></i> Logout
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Dashboard Content -->
+    <div class="container-fluid mt-4">
+        <!-- Dashboard Header -->
+        <div class="dashboard-header">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h1 class="fw-bold mb-2" style="color: var(--fedex-purple);">
+                        <i class="fas fa-chart-line me-2"></i>Executive Dashboard
+                    </h1>
+                    <p class="text-muted mb-0">Real-time monitoring of DCA performance and recovery operations</p>
+                    <div class="mt-2">
+                        <span class="refresh-badge">
+                            <i class="fas fa-clock me-1"></i>
+                            <span id="lastUpdated">Last updated: Just now</span>
+                        </span>
+                    </div>
+                </div>
+                <div class="col-md-4 text-end">
+                    <button class="btn btn-fedex me-2" onclick="refreshDashboard()">
+                        <i class="fas fa-sync-alt me-1"></i> Refresh Data
+                    </button>
+                    <button class="btn btn-outline-fedex" onclick="exportReport()">
+                        <i class="fas fa-download me-1"></i> Export Report
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="row mb-4">
+            <div class="col-xl-3 col-lg-6 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <i class="fas fa-chart-pie"></i>
+                    </div>
+                    <div class="kpi-value">{{ kpis.recovery_rate }}</div>
+                    <div class="kpi-label">Recovery Rate</div>
+                    <div class="kpi-change positive-change">
+                        <i class="fas fa-arrow-up me-1"></i> +5.2% vs target
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-6 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <i class="fas fa-calendar-times"></i>
+                    </div>
+                    <div class="kpi-value">{{ kpis.avg_days_delinquent }} days</div>
+                    <div class="kpi-label">Avg Days Delinquent</div>
+                    <div class="kpi-change positive-change">
+                        <i class="fas fa-arrow-down me-1"></i> -30% improvement
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-6 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <div class="kpi-value">{{ kpis.sla_compliance }}</div>
+                    <div class="kpi-label">SLA Compliance</div>
+                    <div class="kpi-change positive-change">
+                        <i class="fas fa-arrow-up me-1"></i> +21.5% vs baseline
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-6 col-md-6">
+                <div class="kpi-card">
+                    <div class="kpi-icon">
+                        <i class="fas fa-dollar-sign"></i>
+                    </div>
+                    <div class="kpi-value">{{ kpis.total_recovered }}</div>
+                    <div class="kpi-label">Total Recovered (YTD)</div>
+                    <div class="kpi-change positive-change">
+                        <i class="fas fa-arrow-up me-1"></i> 18% above target
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts and Data Section -->
+        <div class="row">
+            <!-- Left Column: Cases Table and Chart -->
+            <div class="col-lg-8">
+                <!-- High Priority Cases Card -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <div>
+                            <i class="fas fa-exclamation-triangle me-2" style="color: var(--priority-high);"></i>
+                            High Priority Cases Requiring Attention
+                        </div>
+                        <span class="badge bg-danger">{{ cases|selectattr('priority', 'equalto', 'HIGH')|list|length }} cases</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-hover">
+                                <thead>
+                                    <tr>
+                                        <th>Case ID</th>
+                                        <th>Customer</th>
+                                        <th>Amount</th>
+                                        <th>Overdue</th>
+                                        <th>Priority</th>
+                                        <th>DCA</th>
+                                        <th>Status</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for case in cases %}
+                                    <tr>
+                                        <td>
+                                            <strong>{{ case.id }}</strong>
+                                            <br>
+                                            <small class="text-muted">{{ case.created_date }}</small>
+                                        </td>
+                                        <td>{{ case.customer_name }}
+                                            <br>
+                                            <small class="text-muted">{{ case.customer_type }}</small>
+                                        </td>
+                                        <td class="fw-bold">${{ "{:,.0f}".format(case.debt_amount) }}</td>
+                                        <td>
+                                            <div class="d-flex align-items-center">
+                                                <span class="me-2">{{ case.days_overdue }} days</span>
+                                                {% if case.days_overdue > 180 %}
+                                                <span class="badge bg-danger">Critical</span>
+                                                {% elif case.days_overdue > 120 %}
+                                                <span class="badge bg-warning">Warning</span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="priority-badge priority-{{ case.priority|lower }}">
+                                                {{ case.priority }}
+                                            </span>
+                                        </td>
+                                        <td>{{ case.assigned_to }}</td>
+                                        <td>
+                                            {% if case.status == 'New' %}
+                                            <span class="status-dot status-new"></span>New
+                                            {% elif case.status == 'Assigned' %}
+                                            <span class="status-dot status-assigned"></span>Assigned
+                                            {% elif case.status == 'In Progress' %}
+                                            <span class="status-dot status-progress"></span>In Progress
+                                            {% elif case.status == 'Resolved' %}
+                                            <span class="status-dot status-resolved"></span>Resolved
+                                            {% elif case.status == 'Escalated' %}
+                                            <span class="status-dot status-escalated"></span>Escalated
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <button class="btn btn-sm btn-outline-fedex" onclick="viewCase('{{ case.id }}')">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="text-center mt-3">
+                            <a href="#" class="btn btn-outline-fedex">
+                                <i class="fas fa-list me-1"></i> View All Cases ({{ kpis.total_cases }})
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recovery Trend Chart -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-line me-2"></i> Recovery Performance Trend
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="recoveryChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: AI Predictor and DCA Performance -->
+            <div class="col-lg-4">
+                <!-- AI Priority Predictor -->
+                <div class="ai-prediction-card">
+                    <div class="text-center mb-3">
+                        <i class="fas fa-robot fa-2x mb-2"></i>
+                        <h4>AI Priority Predictor</h4>
+                        <p class="mb-0">Predict recovery likelihood in seconds</p>
+                    </div>
+                    
+                    <form id="predictForm">
+                        <div class="mb-3">
+                            <label class="form-label">Debt Amount ($)</label>
+                            <input type="number" class="form-control" id="debtAmount" value="7500" required 
+                                   style="background: rgba(255,255,255,0.9);">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Days Overdue</label>
+                            <input type="number" class="form-control" id="daysOverdue" value="120" required
+                                   style="background: rgba(255,255,255,0.9);">
+                        </div>
+                        <div class="row g-2 mb-3">
+                            <div class="col-6">
+                                <label class="form-label">Customer Type</label>
+                                <select class="form-select" id="customerType"
+                                        style="background: rgba(255,255,255,0.9);">
+                                    <option value="B2B">B2B</option>
+                                    <option value="B2C">B2C</option>
+                                    <option value="Enterprise">Enterprise</option>
+                                </select>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Industry Risk</label>
+                                <select class="form-select" id="industryRisk"
+                                        style="background: rgba(255,255,255,0.9);">
+                                    <option value="Low">Low</option>
+                                    <option value="Medium" selected>Medium</option>
+                                    <option value="High">High</option>
+                                </select>
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="btn btn-light w-100 mb-3" onclick="predictPriority()">
+                            <i class="fas fa-bolt me-1"></i> Predict Priority
+                        </button>
+                    </form>
+                    
+                    <div id="predictionResult" class="text-center" style="display: none;">
+                        <hr style="border-color: rgba(255,255,255,0.3);">
+                        <h5 class="mb-3">AI Recommendation:</h5>
+                        
+                        <div id="priorityDisplay" class="mb-3">
+                            <!-- Will be filled by JavaScript -->
+                        </div>
+                        
+                        <div class="prediction-score mb-2" id="predScore">0%</div>
+                        <div class="mb-3" id="predAction"></div>
+                        
+                        <div class="alert alert-info bg-white text-dark mt-3">
+                            <small>
+                                <i class="fas fa-info-circle me-1"></i>
+                                Based on XGBoost model trained on 5,000+ historical cases
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DCA Performance -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <i class="fas fa-chart-bar me-2"></i> DCA Performance
+                    </div>
+                    <div class="card-body">
+                        <div class="chart-container">
+                            <canvas id="dcaChart"></canvas>
+                        </div>
+                        
+                        <div class="mt-4">
+                            <h6>Top Performers</h6>
+                            {% for dca in kpis.dca_performance %}
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <strong>{{ dca.name }}</strong>
+                                </div>
+                                <div>
+                                    <span class="badge bg-success me-2">{{ dca.recovery_rate }}</span>
+                                    <span class="badge bg-primary">{{ dca.sla }}</span>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="card mt-4">
+                    <div class="card-header">
+                        <i class="fas fa-tachometer-alt me-2"></i> Quick Stats
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-6 mb-3">
+                                <div class="text-center">
+                                    <div class="fw-bold fs-4">{{ kpis.active_cases }}</div>
+                                    <small class="text-muted">Active Cases</small>
+                                </div>
+                            </div>
+                            <div class="col-6 mb-3">
+                                <div class="text-center">
+                                    <div class="fw-bold fs-4">{{ kpis.escalation_rate }}</div>
+                                    <small class="text-muted">Escalation Rate</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <div class="fw-bold fs-4">{{ kpis.monthly_target }}</div>
+                                    <small class="text-muted">Monthly Target</small>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="text-center">
+                                    <div class="fw-bold fs-4">91.5%</div>
+                                    <small class="text-muted">Auto-Assignment</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize charts when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            updateLastUpdatedTime();
+        });
+
+        // Update last updated time
+        function updateLastUpdatedTime() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            document.getElementById('lastUpdated').textContent = `Last updated: ${timeString}`;
+        }
+
+        // Initialize Charts
+        function initializeCharts() {
+            // Recovery Trend Chart
+            const recoveryCtx = document.getElementById('recoveryChart').getContext('2d');
+            new Chart(recoveryCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+                    datasets: [{
+                        label: 'Recovery Rate (%)',
+                        data: [45, 47, 48, 50, 52, 51, 53, 54, 55, 54, 56, 57],
+                        borderColor: '#4d148c',
+                        backgroundColor: 'rgba(77, 20, 140, 0.1)',
+                        borderWidth: 3,
+                        fill: true,
+                        tension: 0.4
+                    }, {
+                        label: 'Target',
+                        data: [48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48, 48],
+                        borderColor: '#ff6600',
+                        borderWidth: 2,
+                        borderDash: [5, 5],
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            mode: 'index',
+                            intersect: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            min: 40,
+                            max: 60,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // DCA Performance Chart
+            const dcaCtx = document.getElementById('dcaChart').getContext('2d');
+            new Chart(dcaCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Alpha', 'Beta', 'Gamma', 'Delta'],
+                    datasets: [{
+                        label: 'Recovery Rate %',
+                        data: [58, 52, 56, 51],
+                        backgroundColor: [
+                            'rgba(77, 20, 140, 0.8)',
+                            'rgba(77, 20, 140, 0.6)',
+                            'rgba(77, 20, 140, 0.8)',
+                            'rgba(77, 20, 140, 0.6)'
+                        ],
+                        borderColor: [
+                            'rgba(77, 20, 140, 1)',
+                            'rgba(77, 20, 140, 1)',
+                            'rgba(77, 20, 140, 1)',
+                            'rgba(77, 20, 140, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // AI Prediction Function
+        async function predictPriority() {
+            const debt = document.getElementById('debtAmount').value;
+            const days = document.getElementById('daysOverdue').value;
+            const customerType = document.getElementById('customerType').value;
+            const industryRisk = document.getElementById('industryRisk').value;
+            
+            // Show loading state
+            const predictBtn = document.querySelector('#predictForm button');
+            const originalText = predictBtn.innerHTML;
+            predictBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Predicting...';
+            predictBtn.disabled = true;
+            
+            try {
+                const response = await fetch('/predict', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        debt_amount: parseFloat(debt),
+                        days_overdue: parseInt(days),
+                        customer_type: customerType,
+                        previous_payments: 3,
+                        credit_score: 650,
+                        industry_risk: industryRisk,
+                        location: 'Urban'
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    const pred = result.prediction;
+                    
+                    // Update display
+                    document.getElementById('predScore').textContent = pred.priority_score.toFixed(1) + '%';
+                    document.getElementById('predAction').textContent = pred.recommended_action;
+                    
+                    // Create priority badge
+                    const priorityDisplay = document.getElementById('priorityDisplay');
+                    let badgeClass = 'priority-medium';
+                    let icon = 'fa-exclamation-circle';
+                    
+                    if (pred.priority_level === 'HIGH') {
+                        badgeClass = 'priority-high';
+                        icon = 'fa-exclamation-triangle';
+                    } else if (pred.priority_level === 'LOW') {
+                        badgeClass = 'priority-low';
+                        icon = 'fa-check-circle';
+                    }
+                    
+                    priorityDisplay.innerHTML = `
+                        <span class="priority-badge ${badgeClass} p-3">
+                            <i class="fas ${icon} me-2"></i>
+                            ${pred.priority_level} PRIORITY
+                        </span>
+                    `;
+                    
+                    // Show result
+                    document.getElementById('predictionResult').style.display = 'block';
+                    
+                    // Scroll to result
+                    document.getElementById('predictionResult').scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'center'
+                    });
+                    
+                    // Add success notification
+                    showNotification('AI prediction complete!', 'success');
+                } else {
+                    showNotification('Prediction failed. Using demo data.', 'warning');
+                    // Fallback to demo data
+                    simulatePrediction(debt, days, customerType);
+                }
+            } catch (error) {
+                console.error('Prediction error:', error);
+                showNotification('Connection error. Using simulated prediction.', 'danger');
+                simulatePrediction(debt, days, customerType);
+            } finally {
+                // Restore button
+                predictBtn.innerHTML = originalText;
+                predictBtn.disabled = false;
+            }
+        }
+
+        // Fallback simulation
+        function simulatePrediction(debt, days, customerType) {
+            const score = Math.min(
+                100,
+                (debt / 10000 * 40) + 
+                (days / 365 * 30) + 
+                (customerType === 'Enterprise' ? 25 : customerType === 'B2B' ? 15 : 5)
+            );
+            
+            let priority = 'MEDIUM';
+            if (score > 75) priority = 'HIGH';
+            if (score < 40) priority = 'LOW';
+            
+            const priorityDisplay = document.getElementById('priorityDisplay');
+            let badgeClass = 'priority-medium';
+            let icon = 'fa-exclamation-circle';
+            
+            if (priority === 'HIGH') {
+                badgeClass = 'priority-high';
+                icon = 'fa-exclamation-triangle';
+            } else if (priority === 'LOW') {
+                badgeClass = 'priority-low';
+                icon = 'fa-check-circle';
+            }
+            
+            priorityDisplay.innerHTML = `
+                <span class="priority-badge ${badgeClass} p-3">
+                    <i class="fas ${icon} me-2"></i>
+                    ${priority} PRIORITY
+                </span>
+            `;
+            
+            document.getElementById('predScore').textContent = score.toFixed(1) + '%';
+            document.getElementById('predAction').textContent = 
+                priority === 'HIGH' ? 'Immediate Assignment' : 
+                priority === 'MEDIUM' ? 'Queue for Review' : 'Monitor';
+            
+            document.getElementById('predictionResult').style.display = 'block';
+        }
+
+        // View Case Details
+        function viewCase(caseId) {
+            showNotification(`Opening case ${caseId} details...`, 'info');
+            // In full implementation, this would open a modal or new page
+            setTimeout(() => {
+                alert(`Case ${caseId}\nViewing detailed information would open here.\n\nIn the full implementation, this would show:\n- Full customer history\n- Payment attempts\n- Communication logs\n- DCA assignment history`);
+            }, 300);
+        }
+
+        // Refresh Dashboard
+        function refreshDashboard() {
+            showNotification('Refreshing dashboard data...', 'info');
+            updateLastUpdatedTime();
+            
+            // In a real app, this would fetch fresh data from the API
+            setTimeout(() => {
+                showNotification('Dashboard updated successfully!', 'success');
+            }, 800);
+        }
+
+        // Export Report
+        function exportReport() {
+            showNotification('Generating report for download...', 'info');
+            setTimeout(() => {
+                alert('Report generation complete!\n\nA PDF report with:\n- Current KPIs\n- Case summaries\n- DCA performance\n- Recovery trends\n\nwould be downloaded.');
+            }, 500);
+        }
+
+        // Notification System
+        function showNotification(message, type = 'info') {
+            // Remove any existing notification
+            const existingNotification = document.getElementById('flashNotification');
+            if (existingNotification) existingNotification.remove();
+            
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.id = 'flashNotification';
+            notification.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = `
+                top: 80px;
+                right: 20px;
+                z-index: 9999;
+                min-width: 300px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            `;
+            
+            notification.innerHTML = `
+                <strong>${type === 'success' ? '✓' : type === 'warning' ? '⚠' : 'ℹ'}</strong> ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        // Auto-refresh every 60 seconds (optional)
+        setInterval(updateLastUpdatedTime, 60000);
+    </script>
+</body>
+</html>

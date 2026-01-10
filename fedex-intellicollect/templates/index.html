@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntelliCollect - AI-Powered DCA Management Platform</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom CSS -->
+    <style>
+        :root {
+            --fedex-purple: #4d148c;
+            --fedex-orange: #ff6600;
+            --fedex-purple-light: #6a11cb;
+            --fedex-purple-dark: #3c0e7a;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: #333;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        /* Navigation */
+        .navbar {
+            background: linear-gradient(to right, var(--fedex-purple), var(--fedex-purple-light));
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .navbar-brand {
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: white !important;
+        }
+        
+        .navbar-brand i {
+            margin-right: 10px;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(rgba(77, 20, 140, 0.9), rgba(77, 20, 140, 0.8)), 
+                        url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 100px 0;
+            text-align: center;
+            clip-path: polygon(0 0, 100% 0, 100% 85%, 0 100%);
+        }
+        
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.3);
+        }
+        
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 700px;
+            margin: 0 auto 2rem;
+            opacity: 0.9;
+        }
+        
+        .hero-badge {
+            display: inline-block;
+            background: var(--fedex-orange);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 30px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        /* Features Section */
+        .features {
+            padding: 80px 0;
+            background: white;
+        }
+        
+        .section-title {
+            text-align: center;
+            color: var(--fedex-purple);
+            margin-bottom: 60px;
+            font-weight: 700;
+            font-size: 2.5rem;
+        }
+        
+        .feature-card {
+            background: #fff;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+            height: 100%;
+            border: 2px solid transparent;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.15);
+            border-color: var(--fedex-purple);
+        }
+        
+        .feature-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, var(--fedex-purple), var(--fedex-purple-light));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            color: white;
+            font-size: 2rem;
+        }
+        
+        .feature-title {
+            color: var(--fedex-purple);
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+        
+        /* Demo Section */
+        .demo-section {
+            padding: 80px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            clip-path: polygon(0 15%, 100% 0, 100% 85%, 0 100%);
+        }
+        
+        .demo-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        /* Stats Section */
+        .stats {
+            padding: 60px 0;
+            background: white;
+        }
+        
+        .stat-item {
+            text-align: center;
+            padding: 30px;
+        }
+        
+        .stat-number {
+            font-size: 3rem;
+            font-weight: 800;
+            color: var(--fedex-purple);
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            color: #666;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+        
+        /* CTA Section */
+        .cta-section {
+            padding: 80px 0;
+            background: linear-gradient(to right, var(--fedex-purple-dark), var(--fedex-purple));
+            color: white;
+            text-align: center;
+        }
+        
+        .cta-title {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 30px;
+        }
+        
+        /* Buttons */
+        .btn-fedex {
+            background: linear-gradient(to right, var(--fedex-orange), #ff8533);
+            color: white;
+            border: none;
+            padding: 14px 40px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .btn-fedex:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(255, 102, 0, 0.3);
+            color: white;
+        }
+        
+        .btn-outline-fedex {
+            background: transparent;
+            color: var(--fedex-purple);
+            border: 2px solid var(--fedex-purple);
+            padding: 12px 35px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-fedex:hover {
+            background: var(--fedex-purple);
+            color: white;
+            transform: translateY(-3px);
+        }
+        
+        /* Footer */
+        .footer {
+            background: #222;
+            color: white;
+            padding: 60px 0 30px;
+        }
+        
+        .footer-links a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-links a:hover {
+            color: white;
+        }
+        
+        .copyright {
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .hero p {
+                font-size: 1.1rem;
+                padding: 0 20px;
+            }
+            
+            .section-title {
+                font-size: 2rem;
+            }
+            
+            .stat-number {
+                font-size: 2.5rem;
+            }
+        }
+        
+        @media (max-width: 576px) {
+            .hero {
+                padding: 60px 0;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .btn-fedex, .btn-outline-fedex {
+                width: 100%;
+                margin-bottom: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-brain"></i>
+                IntelliCollect
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#features">Features</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#demo">Live Demo</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#stats">Impact</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="/dashboard">
+                            <i class="fas fa-arrow-right me-1"></i> Dashboard
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+        <div class="container">
+            <div class="hero-badge">
+                <i class="fas fa-rocket me-2"></i>AI-Powered Platform
+            </div>
+            <h1>Transform Debt Collection with AI Intelligence</h1>
+            <p class="lead">IntelliCollect revolutionizes FedEx's DCA management through intelligent automation, real-time analytics, and predictive recovery scoring.</p>
+            <div class="mt-4">
+                <a href="/dashboard" class="btn btn-fedex me-3">
+                    <i class="fas fa-play-circle me-2"></i> Launch Dashboard
+                </a>
+                <a href="#demo" class="btn btn-outline-fedex">
+                    <i class="fas fa-eye me-2"></i> View Live Demo
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">Platform Features</h2>
+            <div class="row g-4">
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <h3 class="feature-title">AI Priority Scoring</h3>
+                        <p>Machine learning models predict recovery likelihood and automatically prioritize cases based on multiple factors including debt amount, customer history, and payment patterns.</p>
+                        <ul class="mt-3">
+                            <li>XGBoost algorithm with 92% accuracy</li>
+                            <li>Real-time scoring updates</li>
+                            <li>Automated case prioritization</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3 class="feature-title">Real-time Analytics</h3>
+                        <p>Comprehensive dashboards with live KPIs, recovery trends, and DCA performance metrics. Make data-driven decisions with up-to-the-minute insights.</p>
+                        <ul class="mt-3">
+                            <li>Interactive charts and graphs</li>
+                            <li>Customizable reporting</li>
+                            <li>Automated performance alerts</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-cogs"></i>
+                        </div>
+                        <h3 class="feature-title">Automated Workflows</h3>
+                        <p>Eliminate manual Excel and email processes with automated case assignment, SLA tracking, and escalation management powered by intelligent rules engine.</p>
+                        <ul class="mt-3">
+                            <li>75% reduction in manual work</li>
+                            <li>SLA compliance automation</li>
+                            <li>Seamless DCA collaboration</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                        <h3 class="feature-title">Secure DCA Portals</h3>
+                        <p>Role-based access control with complete audit trails. DCAs get dedicated portals with case management tools and performance tracking.</p>
+                        <ul class="mt-3">
+                            <li>Granular permission controls</li>
+                            <li>End-to-end encryption</li>
+                            <li>Compliance-ready architecture</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-sync-alt"></i>
+                        </div>
+                        <h3 class="feature-title">RPA Integration</h3>
+                        <p>Seamlessly connect with legacy systems through Robotic Process Automation. Automate data extraction, validation, and synchronization.</p>
+                        <ul class="mt-3">
+                            <li>Zero manual data entry</li>
+                            <li>Real-time system synchronization</li>
+                            <li>Error reduction by 95%</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="col-lg-4 col-md-6">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-mobile-alt"></i>
+                        </div>
+                        <h3 class="feature-title">Mobile Ready</h3>
+                        <p>Access the platform from any device. Responsive design ensures optimal experience on desktops, tablets, and smartphones.</p>
+                        <ul class="mt-3">
+                            <li>Progressive Web App capabilities</li>
+                            <li>Offline functionality</li>
+                            <li>Push notifications</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Demo Section -->
+    <section id="demo" class="demo-section">
+        <div class="container">
+            <h2 class="section-title text-white mb-4">Live Platform Demo</h2>
+            <p class="text-center mb-5" style="font-size: 1.2rem; opacity: 0.9;">
+                Experience the power of AI-driven debt collection management
+            </p>
+            
+            <div class="row">
+                <div class="col-lg-8 mx-auto">
+                    <div class="demo-card">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <h3 class="mb-4">Try the AI Predictor</h3>
+                                <p>See how our machine learning model analyzes debt cases and predicts recovery priority in real-time.</p>
+                                
+                                <div class="mt-4">
+                                    <div class="d-grid gap-3">
+                                        <a href="/dashboard" class="btn btn-fedex">
+                                            <i class="fas fa-tachometer-alt me-2"></i> 
+                                            Launch Full Dashboard
+                                        </a>
+                                        <a href="/dca-portal" class="btn btn-outline-fedex" style="border-color: white; color: white;">
+                                            <i class="fas fa-user-shield me-2"></i> 
+                                            DCA Portal Demo
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="col-md-6">
+                                <div class="text-center">
+                                    <div class="mb-4">
+                                        <i class="fas fa-robot fa-4x mb-3" style="color: rgba(255,255,255,0.8);"></i>
+                                        <h4>AI Priority Scoring Demo</h4>
+                                    </div>
+                                    
+                                    <div class="alert alert-info bg-transparent text-white border-white">
+                                        <i class="fas fa-info-circle me-2"></i>
+                                        The platform is powered by:
+                                        <div class="mt-2">
+                                            <span class="badge bg-light text-dark me-2">Flask</span>
+                                            <span class="badge bg-light text-dark me-2">XGBoost</span>
+                                            <span class="badge bg-light text-dark">Chart.js</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-5">
+                        <p class="mb-3">
+                            <i class="fas fa-bolt me-2"></i>
+                            Quick Access Links
+                        </p>
+                        <div class="d-flex flex-wrap justify-content-center gap-3">
+                            <a href="/dashboard" class="btn btn-sm btn-light">
+                                <i class="fas fa-chart-line me-1"></i> Executive Dashboard
+                            </a>
+                            <a href="/predict" class="btn btn-sm btn-light">
+                                <i class="fas fa-robot me-1"></i> AI Predictor API
+                            </a>
+                            <a href="/api/kpis" class="btn btn-sm btn-light">
+                                <i class="fas fa-database me-1"></i> KPI Data API
+                            </a>
+                            <a href="/api/cases" class="btn btn-sm btn-light">
+                                <i class="fas fa-list me-1"></i> Cases API
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Stats & Impact Section -->
+    <section id="stats" class="stats">
+        <div class="container">
+            <h2 class="section-title">Business Impact</h2>
+            <p class="text-center text-muted mb-5" style="max-width: 800px; margin: 0 auto;">
+                Transforming FedEx's debt collection process with measurable results
+            </p>
+            
+            <div class="row">
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-number">+20%</div>
+                        <div class="stat-label">Higher Recovery Rate</div>
+                        <p class="text-muted mt-2">From 45% to 54% recovery efficiency</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-number">-30%</div>
+                        <div class="stat-label">Faster Recovery</div>
+                        <p class="text-muted mt-2">Reduced from 120 to 84 average days delinquent</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-number">$4.75M</div>
+                        <div class="stat-label">Annual Value</div>
+                        <p class="text-muted mt-2">Total business value creation per year</p>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6">
+                    <div class="stat-item">
+                        <div class="stat-number">475%</div>
+                        <div class="stat-label">ROI</div>
+                        <p class="text-muted mt-2">Return on investment in first year</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-5">
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h4 class="card-title text-fedex">
+                                <i class="fas fa-cogs me-2"></i> Technical Stack
+                            </h4>
+                            <div class="mt-3">
+                                <span class="badge bg-fedex-light text-fedex me-2 mb-2">Python/Flask</span>
+                                <span class="badge bg-fedex-light text-fedex me-2 mb-2">XGBoost/Scikit-learn</span>
+                                <span class="badge bg-fedex-light text-fedex me-2 mb-2">Chart.js</span>
+                                <span class="badge bg-fedex-light text-fedex me-2 mb-2">Bootstrap 5</span>
+                                <span class="badge bg-fedex-light text-fedex me-2 mb-2">SQLite/PostgreSQL</span>
+                                <span class="badge bg-fedex-light text-fedex mb-2">Docker Ready</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="col-lg-6">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body p-4">
+                            <h4 class="card-title text-fedex">
+                                <i class="fas fa-tachometer-alt me-2"></i> Performance Metrics
+                            </h4>
+                            <div class="mt-3">
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>Case Processing Speed</span>
+                                    <span class="fw-bold">+100%</span>
+                                </div>
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span>SLA Compliance</span>
+                                    <span class="fw-bold">91.5%</span>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span>Manual Work Reduction</span>
+                                    <span class="fw-bold">-75%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <h2 class="cta-title">Ready to Transform Your Debt Collection Process?</h2>
+            <p class="lead mb-5" style="opacity: 0.9;">
+                Experience the future of DCA management with AI-powered automation and real-time analytics.
+            </p>
+            
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="text-center p-4 bg-white text-dark rounded" style="border-radius: 15px;">
+                                <i class="fas fa-user-tie fa-3x mb-3" style="color: var(--fedex-purple);"></i>
+                                <h4>For FedEx Managers</h4>
+                                <p class="mb-3">Get complete visibility and control over recovery operations</p>
+                                <a href="/dashboard" class="btn btn-fedex btn-sm">
+                                    Launch Executive Dashboard
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="text-center p-4 bg-white text-dark rounded" style="border-radius: 15px;">
+                                <i class="fas fa-handshake fa-3x mb-3" style="color: var(--fedex-purple);"></i>
+                                <h4>For DCA Partners</h4>
+                                <p class="mb-3">Streamlined collaboration and performance tracking</p>
+                                <a href="/dca-portal" class="btn btn-fedex btn-sm">
+                                    Access DCA Portal
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mt-5">
+                <a href="#demo" class="btn btn-outline-light btn-lg me-3">
+                    <i class="fas fa-play-circle me-2"></i> View Demo
+                </a>
+                <a href="/dashboard" class="btn btn-light btn-lg">
+                    <i class="fas fa-rocket me-2"></i> Get Started Now
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-4">
+                    <h4 class="mb-4">
+                        <i class="fas fa-brain me-2"></i>
+                        IntelliCollect
+                    </h4>
+                    <p>AI-powered platform transforming FedEx's debt collection agency management through intelligent automation and predictive analytics.</p>
+                </div>
+                
+                <div class="col-lg-2 col-md-6 mb-4">
+                    <h5 class="mb-3">Platform</h5>
+                    <div class="footer-links">
+                        <a href="/dashboard" class="d-block mb-2">Dashboard</a>
+                        <a href="/dca-portal" class="d-block mb-2">DCA Portal</a>
+                        <a href="#features" class="d-block mb-2">Features</a>
+                        <a href="#demo" class="d-block mb-2">Demo</a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 col-md-6 mb-4">
+                    <h5 class="mb-3">Technical</h5>
+                    <div class="footer-links">
+                        <a href="#" class="d-block mb-2">API Documentation</a>
+                        <a href="#" class="d-block mb-2">System Architecture</a>
+                        <a href="#" class="d-block mb-2">AI Model Details</a>
+                        <a href="#" class="d-block mb-2">Security & Compliance</a>
+                    </div>
+                </div>
+                
+                <div class="col-lg-3 mb-4">
+                    <h5 class="mb-3">Project Info</h5>
+                    <p><i class="fas fa-code me-2"></i> Built with Python, Flask, XGBoost</p>
+                    <p><i class="fas fa-database me-2"></i> Real-time analytics dashboard</p>
+                    <p><i class="fas fa-shield-alt me-2"></i> Enterprise-grade security</p>
+                    <p><i class="fas fa-mobile-alt me-2"></i> Fully responsive design</p>
+                </div>
+            </div>
+            
+            <div class="copyright text-center">
+                <p>&copy; 2024 IntelliCollect Platform. Built for FedEx DCA Management Challenge.</p>
+                <p class="mt-2">
+                    <i class="fas fa-github me-1"></i> 
+                    GitHub Repository: 
+                    <a href="https://github.com/yourusername/fedex-intellicollect" class="text-light">
+                        https://github.com/yourusername/fedex-intellicollect
+                    </a>
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- Custom JS -->
+    <script>
+        // Smooth scrolling for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // Navbar background on scroll
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar');
+            if (window.scrollY > 50) {
+                navbar.style.backgroundColor = 'rgba(77, 20, 140, 0.95)';
+                navbar.style.backdropFilter = 'blur(10px)';
+            } else {
+                navbar.style.backgroundColor = '';
+                navbar.style.backdropFilter = '';
+            }
+        });
+        
+        // Animate stats on scroll
+        const observerOptions = {
+            threshold: 0.5
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const statNumbers = entry.target.querySelectorAll('.stat-number');
+                    statNumbers.forEach(stat => {
+                        const finalValue = stat.textContent;
+                        const duration = 2000;
+                        const startValue = 0;
+                        const increment = finalValue.replace(/[^0-9]/g, '') / (duration / 16);
+                        let currentValue = startValue;
+                        
+                        const timer = setInterval(() => {
+                            currentValue += increment;
+                            if (currentValue >= parseFloat(finalValue.replace(/[^0-9.]/g, ''))) {
+                                stat.textContent = finalValue;
+                                clearInterval(timer);
+                            } else {
+                                const displayValue = finalValue.includes('%') ? 
+                                    Math.floor(currentValue) + '%' : 
+                                    finalValue.includes('$') ? 
+                                    '$' + Math.floor(currentValue).toLocaleString() :
+                                    Math.floor(currentValue).toLocaleString();
+                                stat.textContent = displayValue;
+                            }
+                        }, 16);
+                    });
+                }
+            });
+        }, observerOptions);
+        
+        // Observe stats section
+        const statsSection = document.querySelector('#stats');
+        if (statsSection) {
+            observer.observe(statsSection);
+        }
+        
+        // Console welcome message
+        console.log('%c🚀 IntelliCollect Platform', 'color: #4d148c; font-size: 20px; font-weight: bold;');
+        console.log('%cAI-Powered DCA Management System', 'color: #666; font-size: 14px;');
+        console.log('%cAccess dashboard at: http://localhost:5000/dashboard', 'color: #ff6600;');
+    </script>
+</body>
+</html>

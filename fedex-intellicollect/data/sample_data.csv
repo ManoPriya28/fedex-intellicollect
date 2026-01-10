@@ -1,0 +1,4 @@
+case_id,debt_amount,days_overdue,customer_type,priority,recovered
+FED-001,5000,120,B2B,HIGH,1
+FED-002,2500,90,B2C,MEDIUM,0
+FED-003,15000,180,Enterprise,CRITICAL,
